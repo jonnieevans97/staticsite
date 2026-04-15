@@ -150,7 +150,7 @@ def extract_title(markdown):
     else:
         raise Exception("File lacks h1 header")
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path,basepath):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
     from_file = open(from_path, "r")
     md_file = from_file.read()
@@ -165,17 +165,18 @@ def generate_page(from_path, template_path, dest_path):
 
     title = extract_title(md_file)
     new_template = template_file.replace("{{ Title }}", title).replace("{{ Content }}", html)
+    new_template = new_template.replace('href="/',f'href="{basepath}').replace('src="/', f'src={basepath}')
     dest_dir = os.path.dirname(dest_path)
     if dest_dir != "":
         os.makedirs(dest_dir, exist_ok=True)
     with open(dest_path, 'w') as d:
         d.write(new_template)
 
-def generate_pages_recursively(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursively(dir_path_content, template_path, dest_dir_path,basepath):
     if os.path.isfile(dir_path_content):
         if dir_path_content.endswith(".md"):
             new_path = dir_path_content.replace(".md", ".html")
-            generate_page(dir_path_content, template_path,os.path.join(dest_dir_path,new_path) )
+            generate_page(dir_path_content, template_path,os.path.join(dest_dir_path,new_path),basepath )
     else:
         list_dir = os.listdir(dir_path_content)
         for item in list_dir:
@@ -183,9 +184,9 @@ def generate_pages_recursively(dir_path_content, template_path, dest_dir_path):
                 if item.endswith(".md"):
                     new_item = item.replace(".md", ".html")
                 
-                    generate_page(os.path.join(dir_path_content, item), template_path,os.path.join(dest_dir_path,new_item) )
+                    generate_page(os.path.join(dir_path_content, item), template_path,os.path.join(dest_dir_path,new_item),basepath )
             else:
-                generate_pages_recursively(os.path.join(dir_path_content,item), template_path, os.path.join(dest_dir_path,item))
+                generate_pages_recursively(os.path.join(dir_path_content,item), template_path, os.path.join(dest_dir_path,item),basepath)
     
     
 
